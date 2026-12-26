@@ -21,7 +21,7 @@
     "analyze": "npx source-map-explorer 'build/assets/*.js' --html result.html --no-border-checks"
   },
   "dependencies": {
-    "@googleapis/youtube": "^8.0.2",
+    "@googleapis/youtube": "^42.0.0",
     "compression": "^1.8.1",
     "cors": "^2.8.5",
     "discord.js": "^14.25.1",
