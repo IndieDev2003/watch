@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/schedules/cleanup",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/schedules/sync-subs",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/schedules/time-series",
+      "schedule": "*/5 * * * *"
+    }
+  ]
+}

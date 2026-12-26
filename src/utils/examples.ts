@@ -1,4 +1,5 @@
-import { isMagnet, isYouTube } from "./utils";
+import type { SearchResult } from "@shared/types";
+import { isMagnet, isYouTube } from "./mediaUtils";
 
 export const examples: SearchResult[] = [
   {

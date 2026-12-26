@@ -1,0 +1,21 @@
+name = "watchparty-realtime"
+main = "src/index.ts"
+compatibility_date = "2025-05-01"
+
+[[durable_objects.bindings]]
+name = "ROOM_DO"
+class_name = "RoomDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomDO"]
+
+[[r2_buckets]]
+binding = "HLS_BUCKET"
+bucket_name = "watchparty-hls"
+
+[vars]
+APP_ORIGIN = "http://localhost:3000"
+WORKER_ORIGIN = "http://localhost:8787"
+ROOM_CAPACITY = "0"
+ROOM_CAPACITY_SUB = "0"
