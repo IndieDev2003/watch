@@ -1,84 +1,59 @@
 # WatchParty
 
-![screenshot](https://github.com/howardchung/watchparty/raw/master/public/screenshot_full.png)
+![screenshot](./public/screenshot4.png)
 
-A website for watching videos together.
+A synchronized multi-user video watching app built on **Next.js (App Router) + MongoDB + Better Auth + Resend/Nodemailer + shadcn/ui (default styling) + Cloudflare Workers (Durable Objects + R2)**.
 
-## Description
+> **Branch Note:** This branch (`nextjs-watch`) runs the zero-VPS Next.js + Cloudflare Workers stack (Virtual Browser is intentionally dropped for now). The original Vite + Express + PostgreSQL + Firebase + Mantine repository is preserved on branch `main`.
 
-- Synchronizes the video being watched with the current room
-- Plays, pauses, and seeks are synced to all watchers
-- Supports:
-  - Screen sharing (full screen, browser tab or application)
-  - Launch a shared virtual browser in the cloud (similar to rabb.it)
-  - Stream-your-own-file (optionally converted in your browser via WebCodecs, for formats browsers can't play)
-  - Video files on the Internet (anything accessible via HTTP)
-  - YouTube videos
-  - Magnet links (via WebTorrent)
-  - .m3u8 streams (HLS)
-- Create separate rooms for users on demand
-- Text chat
-- Video chat
+## Features
 
-## Quick Start
+- Synchronized playback (play, pause, seek, speed, loop, auto-sync catch-up)
+- Supported media sources:
+  - YouTube videos & playlists
+  - Direct HTTP videos (with optional browser WebCodecs conversion via Mediabunny & `@mediabunny/ac3`)
+  - HLS (`.m3u8`) & DASH (`.mpd`) streams
+  - Magnet links (via WebTorrent + `public/sw.min.js`)
+  - Screen sharing (P2P WebRTC or Plus CMAF HLS Relay on Cloudflare R2)
+  - Local file sharing (P2P MediaStream, Plus Event HLS Relay on R2, or Plus Direct P2P byte-range)
+- Real-time chat with replies, emoji reactions, inline images, and owner moderation
+- Full-mesh WebRTC voice & video chat with device picker and speaking indicator
+- Subtitles (`.srt`/`.vtt` upload + OpenSubtitles search & download)
+- Permanent rooms, room locking, passwords, custom vanity URLs & branding, and Stripe Plus billing
+- Stateless Discord `/watch` slash command & REST subscriber role sync
+- `/debug` observability dashboard
 
-- Clone this repo via `git clone git@github.com:howardchung/watchparty.git`
-- Install npm dependencies for the project via `npm install`
-- Start the server via `npm run dev`
-  - Defaults to port 8080, customize with `PORT` env var
-  - Set `SSL_KEY_FILE` and `SSL_CRT_FILE` for HTTPS.
-- Start the React application in a separate shell and port via `npm run ui`
-  - Point to server using `VITE_SERVER_HOST` env var if you customized it above
-  - Set `SSL_KEY_FILE` and `SSL_CRT_FILE` for HTTPS.
-  - HTTPS is required by the browser for some WebRTC features (camera, etc.)
-- Duplicate the `.env.example` file
-- Rename it to `.env`
-- Add config for the features you want as described in the advanced setup
+## Quick Start (Local Development)
 
-## Advanced Setup (optional)
+1. Install dependencies with `pnpm`:
+   ```bash
+   pnpm install
+   ```
+2. Copy `.env.example` to `.env.local` and set `MONGODB_URI`, `BETTER_AUTH_SECRET`, `ROOM_TOKEN_SECRET`, and `INTERNAL_SYNC_SECRET`.
+3. Create `worker/.dev.vars` with matching `ROOM_TOKEN_SECRET` and `INTERNAL_SYNC_SECRET`.
+4. Run the Cloudflare Worker and Next.js dev server in two terminals:
+   ```bash
+   pnpm dev:worker   # http://localhost:8787
+   pnpm dev          # http://localhost:3000
+   ```
 
-All of these are optional and the application should work without them. Some functionality may be missing.
+## Scripts
 
-### YouTube API (video search)
+```bash
+pnpm dev                 # Next.js dev server
+pnpm build               # Production Next.js build
+pnpm typecheck           # Typecheck app + shared
+pnpm dev:worker          # Local Cloudflare Worker (Durable Objects + R2)
+pnpm deploy:worker       # Deploy Cloudflare Worker
+pnpm typecheck:worker    # Typecheck worker/
+```
 
-This project uses the YouTube API for video search, which requires an API key. You can get one from Google [here](https://console.developers.google.com).
+## Deployment
 
-Without an API key you won't be able to search for videos via the searchbox.
+See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for the full step-by-step guide covering MongoDB Atlas, Upstash Redis (optional), Resend / Nodemailer SMTP, Cloudflare Workers (`RoomDO` + R2 HLS Relay + Discord `/watch`), and Vercel (Next.js + Cron Schedules).
 
-After creating a **YouTube Data API V3** access, you can create an API key which you can add to your environment variables by copying the `.env.example`, renaming it to `.env` and adding the key to the YOUTUBE_API_KEY variable.
+## Tech Stack
 
-After that restart your server to enable the YouTube API access on your server.
-
-### Firebase Config (user authentication)
-
-This project uses Firebase for authentication. This is used for user login, account management, subscriptions, and handling some features like room locking/permanence.
-
-To set up, create a new Firebase app (or reuse an old one) from [here](https://console.firebase.google.com/). After creating an application, click on the settings cog icon in the left menu next to "Project overview" and click on project settings. From there, scroll down, create a web application and copy the Firebase SDK configuration snippet JSON data.
-
-Next, you have to stringify it: `JSON.stringify(PASTE_CONFIG_HERE)` in your browser console, then add it to `VITE_FIREBASE_CONFIG` in your .env file.
-
-For server verification of accounts you'll also need `FIREBASE_ADMIN_SDK_CONFIG`, which you should do the same steps for.
-
-### Virtual Browser Setup
-
-This project supports creating virtual browsers (using https://github.com/m1k1o/neko) either on a cloud provider or with Docker containers. For development, Docker is easiest.
-
-- Install Docker: `curl -fsSL https://get.docker.com | sh`
-- Make sure you have an SSH key pair set up on the server (`id_rsa` in `~/.ssh` directory), if not, use `ssh-keygen`.
-- Configure `DOCKER_VM_HOST_SSH_USER` if `root` is not the correct user
-- Note: If your web client is not running on the same physical machine as the server, you will also need to configure `DOCKER_VM_HOST` to a publically-resolvable value (i.e. not localhost)
-- If you want to run managed instance pools (whether on cloud or with Docker), configure `VM_MANAGER_CONFIG` and run the vmWorker service.
-
-### Room Persistence
-
-- Configure Postgres by adding DATABASE_URL to your .env file and then setting up the database schema
-- This allows rooms to persist between server restarts
-
-## Tech
-
-- React
-- TypeScript
-- Node.js
-- Redis
-- PostgreSQL
-- Docker
+- **App & Data Plane (Vercel):** Next.js App Router, TypeScript, MongoDB, Better Auth, Resend / Nodemailer, shadcn/ui, Tailwind CSS, Stripe, optional Upstash Redis
+- **Realtime & Relay Plane (Cloudflare Workers):** Durable Objects (`RoomDO`, SQLite + WebSocket Hibernation), R2 (`HLS_BUCKET`), HTTP Interactions (Ed25519), Realtime TURN
+- **Client Media:** Mediabunny (WebCodecs), WebTorrent, `hls.js`, `dashjs`, `srt-webvtt`, WebRTC

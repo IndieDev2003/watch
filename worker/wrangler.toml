@@ -15,7 +15,7 @@ binding = "HLS_BUCKET"
 bucket_name = "watchparty-hls"
 
 [vars]
-APP_ORIGIN = "http://localhost:3000"
-WORKER_ORIGIN = "http://localhost:8787"
+APP_ORIGIN = "https://watchparty.osintengine.space"
+WORKER_ORIGIN = "https://worker-watchparty.osintengine.space"
 ROOM_CAPACITY = "0"
 ROOM_CAPACITY_SUB = "0"

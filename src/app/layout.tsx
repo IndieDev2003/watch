@@ -3,7 +3,7 @@ import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { MetadataProvider } from "@/components/providers/MetadataProvider";
-import "./globals.css";
+import "@/app/globals.css";
 
 export const metadata: Metadata = {
   title: "WatchParty",
@@ -31,7 +31,7 @@ export default function RootLayout({
           <TooltipProvider delayDuration={200}>
             <MetadataProvider>
               {children}
-              <Toaster richColors position="bottom-right" />
+              <Toaster richColors position="top-right" />
             </MetadataProvider>
           </TooltipProvider>
         </ThemeProvider>
